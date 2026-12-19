@@ -51,6 +51,9 @@ Strips of H rows are swept over the columns; the state (4 bit arrays per column
 and diagonal) is streamed to a zstd-compressed file that the next strip reads.
 Only j >= i is stored, about 15 GB at N = 128000. A killed run continues at the
 last finished strip. N = 128000 was checked against independent older results.
+N = 1,000,000 with H = 12000 took 9.5 days on 16 cores (52.6 GB RAM) and wrote
+about 944 GB (about 14 bits per cell); its tiles up to x = 242000 match the 2010
+results as well.
 
 After a power cut, `tools/resume.sh DIR N H MINFREE_GB` (put it, `keeper.sh`
 and `stone_strips` in one directory) checks the files and continues.
@@ -69,8 +72,19 @@ header comment has its usage:
 - `stone_height`, `stone_crop`: f(x,y) from above, colour log2(k / max(x,y))
 - `stone_bulbs`, `stone_diag`, `stone_tri`: perspective views and cuts
 - `stone_zoom`: cuts x+y+z = s scaled by 1/s, with slices of a fixed percentage
+- `stone_pics`: star, starlight, height and zoom in one parallel pass over the
+  files; use it for large runs
+- `stone_band`: height map of the first rows of an unfinished run
 - the `.py` scripts turn the raw output into PNG or video (NumPy, Pillow;
   GStreamer for video)
+
+Music from the same data (NumPy; libfluidsynth for the MIDI previews):
+
+- `flames_music.py`, `flames_synth.py`: soundtracks for the flames video
+  (`zoom_video.py`)
+- `astrolith_midi.py TABLE.bin DIM FEATURES.npz OUTDIR`: 8 MIDI pieces whose
+  rhythms, melodies and chord changes are read from the table
+- `astrolith_album.py`, `astrolith_pop.py`: audio experiments
 
 ## Tests
 
