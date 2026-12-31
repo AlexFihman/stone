@@ -23,7 +23,7 @@ def corr(q,b):
     x,y=(m(z).reshape(P//b,b,HW//b,b).sum((1,3)).ravel() for z in (q,q+W)); k=(x+y)>0
     return np.corrcoef(x[k],y[k])[0,1], x.sum()
 print('size s, points/slice, correlation of neighbouring slices at 1, 4, 12 px')
-for z in (250,1000,2000,4000,8000,16000,32000,64000,128000,245000):
+for z in (250,1000,2000,4000,8000,16000,32000,64000,128000,245000,500000,1000000,1900000):
     q=min(F-2*W,int(np.log(z/s0)/np.log(R))); r=[corr(q,b) for b in (1,4,12)]
     print(int(S(q)),int(r[0][1]),*(f'{x[0]:.3f}' for x in r),flush=True)
 ref=np.concatenate([x[x>0] for x in (frame(int(F*z)).mean(2) for z in (.6,.8,.95))]); E=1.1/np.percentile(ref,70)

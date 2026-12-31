@@ -1,8 +1,8 @@
 // stone_height: f(x,y) seen from above, colour = log2(k / max(x,y)), from
 // stone_strips output. Cell colours are averaged per pixel; (0,0) bottom left.
 // Blue = half of max(x,y), red = twice; below half fades to black (at 1/32).
-// Usage: stone_height DIR N H PIXELS out.ppm    (N must be a multiple of PIXELS,
-// and N/PIXELS must divide 64)    Build: -O3 -march=native -fopenmp -lzstd
+// Usage: stone_height DIR N H PIXELS out.ppm    (q = ceil(N/PIXELS) cells per pixel
+// must divide the run's column block, e.g. 64 for H = 8000, 60 for H = 12000)    Build: -O3 -march=native -fopenmp -lzstd
 #include <zstd.h>
 
 #include <algorithm>
@@ -26,9 +26,11 @@ int main(int argc, char** argv)
 {
     if (argc != 6) { std::fprintf(stderr, "usage: stone_height DIR N H PIXELS out.ppm\n"); return 2; }
     const std::string dir = argv[1];
-    const int n = std::atoi(argv[2]), H = std::atoi(argv[3]), P = std::atoi(argv[4]), B = 64;
-    if (P <= 0 || n % P || B % (n / P) || H % B || H % (n / P)) { std::fprintf(stderr, "sizes do not divide\n"); return 2; }
-    const int q = n / P, L = 4096;
+    const int n = std::atoi(argv[2]), H = std::atoi(argv[3]), P = std::atoi(argv[4]);
+    int B = std::min(64, H);
+    while (H % B) --B; // the column block of stone_strips
+    const int q = P > 0 ? (n + P - 1) / P : 0, L = 4096;
+    if (P <= 0 || (n + q - 1) / q != P || B % q || H % q) { std::fprintf(stderr, "sizes do not divide\n"); return 2; }
     const float lo = -5, hi = 1; // log2 ratio range of the lookup table
     std::vector<float> lut(3 * L);
     for (int a = 0; a < L; ++a) {
